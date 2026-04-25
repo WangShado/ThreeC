@@ -1,0 +1,89 @@
+import requests
+import pandas as pd
+import time
+import re
+
+def extract_floor(address, indoor_floor):
+    """
+    双重保险提取楼层：如果API有楼层则取API，没有则从地址中正则匹配
+    """
+    if indoor_floor and indoor_floor != '未知' and indoor_floor != '':
+        return indoor_floor
+    
+    # 正则规则：匹配类似 "L1", "1层", "B1", "负一楼", "4F"
+    pattern = r'([LBB1-9F\d-]+)(层|楼|F|L)'
+    match = re.search(pattern, address, re.I)
+    if match:
+        return match.group(0).upper()
+    return "未知"
+
+def fetch_refined_data(api_key, polygon, location_name):
+    url = "https://restapi.amap.com/v3/place/polygon"
+    pois_data = []
+    page = 1
+    # 丰富抓取类型：餐饮|购物|医疗|生活服务|公共设施
+    types = "050000|060000|090000|070000|200300" 
+    
+    print(f"--- 正在抓取: {location_name} ---")
+    
+    while True:
+        params = {
+            'key': api_key,
+            'polygon': polygon,
+            'types': types,
+            'offset': 25,
+            'page': page,
+            'output': 'json'
+        }
+        
+        try:
+            res = requests.get(url, params=params, timeout=10)
+            data = res.json()
+            
+            if data['status'] == '1' and 'pois' in data and data['pois']:
+                for poi in data['pois']:
+                    addr = poi.get('address', '')
+                    api_floor = poi.get('indoor_data', {}).get('floor', '')
+                    
+                    # 使用优化后的提取逻辑
+                    final_floor = extract_floor(addr, api_floor)
+                    
+                    pois_data.append({
+                        '所属地点': location_name,
+                        'POI名称': poi.get('name', ''),
+                        '类型': poi.get('type', ''),
+                        '经纬度': poi.get('location', ''),
+                        '楼层': final_floor,
+                        '详细地址': addr
+                    })
+                page += 1
+                time.sleep(0.3)
+            else:
+                break
+        except:
+            break
+            
+    return pois_data
+
+# --- 执行区 ---
+MY_API_KEY = "3ce1788f185f9130ccd5d4c4810fc7c5" # 替换为你的Key
+
+# 建议建立一个任务清单循环爬取
+tasks = [
+    {"name": "太原万达广场", "polygon": "112.5539,37.8851;112.5587,37.8851;112.5587,37.8810;112.5539,37.8810"},
+    {"name": "王府井百货", "polygon": "112.5630,37.8202;112.5663,37.8202;112.5663,37.8170;112.5630,37.8170"},
+    {"name": "太原印象城", "polygon": "112.5910,37.7995;112.5960,37.7995;112.5960,37.7952;112.5910,37.7952"},
+    {"name": "山西医科大学第二医院", "polygon": "112.5600,37.8711;112.5642,37.8711;112.5642,37.8672;112.5600,37.8672"},
+    {"name": "山西白求恩医院", "polygon": "112.5562,37.7516;112.5670,37.7516;112.5670,37.7428;112.5562,37.7428"},
+    {"name": "山西省儿童医院(五一路)", "polygon": "112.5676,37.8643;112.5715,37.8643;112.5715,37.8601;112.5676,37.8601"}
+]
+
+all_data = []
+for t in tasks:
+    result = fetch_refined_data(MY_API_KEY, t['polygon'], t['name'])
+    all_data.extend(result)
+
+# 保存完整大数据集
+final_df = pd.DataFrame(all_data)
+final_df.to_csv("D:/安装包/三创赛/Taiyuan_Business_BigData_01.csv", index=False, encoding="utf-8-sig")
+print(f"数据抓取完毕，共 {len(final_df)} 条记录，已保存！")

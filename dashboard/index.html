@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三创赛 | 室内迷航流量转化与商业赋能大屏</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <header class="glass-panel main-header">
+            <div class="header-content">
+                <p class="header-kicker">Indoor Navigation x Space Computing x B2B2C</p>
+                <h1>室内迷航流量转化与商业赋能决策大屏</h1>
+                <p class="header-subtitle">从用户痛点、空间阻力到商户导流与 ROI 闭环的可视化展示</p>
+            </div>
+            <div class="header-right">
+                <div class="global-indicator">
+                    <span class="value" id="top-roi-val">15.0%</span>
+                    <span class="label" id="top-roi-label">动态成交转化率</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-wrapper grid-layout">
+            <section class="panel glass-panel tile-tl">
+                <div class="panel-header">
+                    <h2>用户痛点词云与情绪共鸣</h2>
+                    <span class="subtitle">评论语料洞察</span>
+                </div>
+                <div id="wordcloud-panel" class="panel-body"></div>
+            </section>
+
+            <section class="panel glass-panel tile-bl">
+                <div class="panel-header">
+                    <h2>用户分层画像探查</h2>
+                    <span class="subtitle">问卷核心拆解</span>
+                </div>
+                <div id="user-profile-panel" class="panel-body"></div>
+            </section>
+
+            <section class="panel glass-panel tile-center">
+                <div class="panel-header center-header mall-controls">
+                    <div class="dropdown-container">
+                        <div>
+                            <h2>3D 商业方阵立体透视核心区</h2>
+                            <p class="panel-desc">聚焦不同商圈内部的高阻力、高价值商户分布</p>
+                        </div>
+                        <select id="mall-select" class="glass-select">
+                            <option value="">数据载入中...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="quadrant-legend in-center">
+                    <div class="q-item q1"><strong>第一象限</strong>：核心变现区</div>
+                    <div class="q-item q2"><strong>第二象限</strong>：自然流量区</div>
+                    <div class="q-item q3"><strong>第三象限</strong>：基础服务区</div>
+                    <div class="q-item q4"><strong>第四象限</strong>：促销唤醒区</div>
+                </div>
+                <div id="chart-3d" class="panel-body"></div>
+            </section>
+
+            <section class="panel glass-panel tile-tr">
+                <div class="panel-header">
+                    <h2>迷航黑洞热力追踪</h2>
+                    <span class="subtitle pulse-sub">高阻力商圈热区</span>
+                </div>
+                <div id="map-heatmap" class="panel-body"></div>
+            </section>
+
+            <section class="panel glass-panel tile-br">
+                <div class="panel-header">
+                    <h2>导向赋能商业 ROI 转化漏斗</h2>
+                    <span class="subtitle gold-sub">参数联动模拟</span>
+                </div>
+                <div id="funnel-roi-panel" class="panel-body"></div>
+            </section>
+        </div>
+    </div>
+
+    <script src="https://fastly.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://fastly.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+    <script src="https://fastly.jsdelivr.net/npm/echarts-wordcloud@2.1.0/dist/echarts-wordcloud.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>

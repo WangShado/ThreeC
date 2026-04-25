@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local server / OS
+.DS_Store
+Thumbs.db
+
+# Node / tooling
+node_modules/
+.wrangler/
+.npm-cache/
+
+# Logs
+*.log

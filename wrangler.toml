@@ -1,0 +1,4 @@
+name = "sanchuang-dashboard"
+pages_build_output_dir = "./dashboard"
+compatibility_date = "2026-04-25"
+
